@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart City Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1A2A;--card:#10283D;--line:#1E4160;--ink:#E8F1F8;--mute:#8CA9BF;--cy:#35D0C6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 450px at 85% -10%,#14405C,transparent),var(--bg);color:var(--ink);font-family:Cairo,Arial,sans-serif}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:20px 24px;border-radius:22px;background:linear-gradient(120deg,#0E3B52,#145C6E);border:1px solid var(--line)}
+header h1{margin:0;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:800;line-height:1.2}
+header p{margin:2px 0;opacity:.85;font-size:.9rem}
+.right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.2)}
+#clock{font-weight:800;font-size:1.3rem;direction:ltr}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:#35D399}
+.chip:before{content:"";width:9px;height:9px;border-radius:50%;background:#35D399;box-shadow:0 0 8px #35D399}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--mute);font-weight:600}
+.row{display:grid;gap:14px;margin-top:14px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+select{font:inherit;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#0C2133;color:var(--ink);min-width:170px}
+.metrics{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.value{font-size:2.3rem;font-weight:800;line-height:1.2}
+.value small{font-size:.85rem;color:var(--mute);font-weight:400}
+.bar{height:8px;background:#0C2133;border-radius:8px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;border-radius:8px;transition:width .6s,background .6s}
+.st{font-weight:600;font-size:.88rem;margin-top:6px}
+.two{grid-template-columns:1.2fr 1fr}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+.dist{cursor:pointer;transition:fill .6s}
+.dist:hover{opacity:.85}
+.chosen{stroke:#fff;stroke-width:3}
+.lbl{font-size:14px;font-weight:600;fill:#07131F;text-anchor:middle;pointer-events:none}
+.road{stroke:#07131F;stroke-width:3;opacity:.35;pointer-events:none}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ctl:last-child{border:0}
+.ctl input[type=range]{width:55%;accent-color:#35D0C6}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;background:#2A4863;border-radius:26px;transition:.3s}
+.sw i:before{content:"";position:absolute;width:20px;height:20px;top:3px;inset-inline-start:3px;background:#fff;border-radius:50%;transition:.3s}
+.sw input:checked+i{background:var(--cy)}
+.sw input:checked+i:before{inset-inline-start:23px}
+.item{border-inline-start:4px solid #F2615B;background:#0C2133;border-radius:8px;padding:7px 12px;margin:7px 0;font-size:.9rem}
+.item.me{border-color:#35D0C6}.item.lg{border-color:#F5B13D;font-size:.85rem}
+form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:140px;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#0C2133;color:var(--ink)}
+.add{background:#35D0C6;color:#06202A;border:0}
+:focus-visible{outline:3px solid #F5B13D;outline-offset:2px}
+footer{text-align:center;color:var(--mute);font-size:.85rem;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+    <span class="chip" id="online"></span>
+  </div>
+  <div dir="ltr">
+    <p><b>Radwa Mohamed Ramadan</b></p>
+    <p>Helwan International Technological University</p>
+    <p>Department of Artificial Intelligence</p>
+  </div>
+  <div class="right">
+    <div id="clock"></div>
+    <button class="btn" id="langBtn"></button>
+  </div>
+</header>
+
+<div class="row"><div class="card pick">
+  <b id="cl"></b><select id="selC"></select>
+  <b id="dl"></b><select id="selD"></select>
+</div></div>
+
+<div class="row metrics" id="metrics"></div>
+
+<div class="row two">
+  <div class="card"><h3 id="mapT"></h3><svg viewBox="0 0 400 260" id="map"></svg></div>
+  <div class="card"><h3 id="ctlT"></h3><div id="ctl"></div></div>
+</div>
+
+<div class="row two">
+  <div class="card"><h3 id="alT"></h3><div id="alerts"></div>
+    <form id="form"><input type="text" id="note" required><button class="btn add" id="addB"></button></form>
+  </div>
+  <div class="card"><h3 id="logT"></h3><div id="log"></div></div>
+</div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+// المدن والأحياء (إنجليزي، عربي)
+const cities=[
+{n:["Cairo","القاهرة"],d:[["Downtown","وسط البلد"],["Nasr City","مدينة نصر"],["Maadi","المعادي"],["Heliopolis","مصر الجديدة"]]},
+{n:["Alexandria","الإسكندرية"],d:[["Corniche","الكورنيش"],["Port","الميناء"],["Smouha","سموحة"],["Borg El Arab","برج العرب"]]},
+{n:["Giza","الجيزة"],d:[["Dokki","الدقي"],["Haram","الهرم"],["6th of October","السادس من أكتوبر"],["Sheikh Zayed","الشيخ زايد"]]},
+{n:["New Capital","العاصمة الإدارية"],d:[["Government","الحي الحكومي"],["Business","الحي المالي"],["Green River","النهر الأخضر"],["Residential","الحي السكني"]]},
+{n:["Aswan","أسوان"],d:[["Corniche","الكورنيش"],["High Dam","السد العالي"],["Old Market","السوق القديم"],["Industrial","المنطقة الصناعية"]]},
+{n:["Sharm El Sheikh","شرم الشيخ"],d:[["Naama Bay","خليج نعمة"],["Old Town","الشارع القديم"],["Airport","المطار"],["Marina","المارينا"]]}
+];
+// النصوص
+const T={
+en:{title:"Smart City Control Center",sub:"Live monitoring and control for 6 cities",online:"System online",city:"City",dist:"District",
+names:["Traffic","Air quality","Energy use","Water use"],units:["% congestion","AQI","MW","m³/h"],st:["Smooth","Moderate","Heavy"],
+map:"District map: tap to select",ctl:"Control panel",al:"Alerts and reports",log:"Activity log",
+act:["Street lights","Light level","Green wave signals","Energy saver","Smart irrigation"],on:"ON",off:"OFF",
+aw:["Heavy traffic in","Poor air quality in","High energy demand in","High water use in"],me:"Your report",add:"Add report",ph:"Report an issue in this district",
+btn:"العربية",foot:"Smart City project | HTML, CSS and JavaScript",none:"No active alerts",nolog:"No actions yet. Try the control panel."},
+ar:{title:"مركز التحكم في المدينة الذكية",sub:"متابعة وتحكم مباشر في 6 مدن",online:"النظام شغال",city:"المدينة",dist:"الحي",
+names:["المرور","جودة الهواء","استهلاك الطاقة","استهلاك المياه"],units:["% ازدحام","AQI","ميجاوات","م³/ساعة"],st:["سلس","متوسط","مزدحم"],
+map:"خريطة الأحياء: اضغط لاختيار حي",ctl:"لوحة التحكم",al:"التنبيهات والبلاغات",log:"سجل العمليات",
+act:["إنارة الشوارع","مستوى الإضاءة","إشارات الموجة الخضراء","وضع توفير الطاقة","الري الذكي"],on:"تشغيل",off:"إيقاف",
+aw:["زحمة مرور في","هواء سيئ في","طلب عالي على الطاقة في","استهلاك مياه عالي في"],me:"بلاغك",add:"أضف بلاغ",ph:"بلّغ عن مشكلة في الحي ده",
+btn:"English",foot:"مشروع المدينة الذكية | HTML و CSS و JavaScript",none:"مفيش تنبيهات دلوقتي",nolog:"لسه مفيش عمليات. جرّبي لوحة التحكم."}
+};
+
+const mx=[100,200,120,100], col=["#35D399","#F5B13D","#F2615B"];
+const lvl=r=>r<.55?0:r<.8?1:2;
+const bs=(c,d,i)=>.3+((c*13+d*29+i*17)%50)/100;
+const rb=cities.map((x,c)=>x.d.map((_,d)=>[0,1,2,3].map(i=>bs(c,d,i))));
+const rt=rb.map(a=>a.map(b=>b.slice()));
+const ctl=cities.map(x=>x.d.map(()=>({light:true,bright:70,wave:false,saver:false,irr:false})));
+const boxes=[[20,20,170,110],[210,20,170,110],[20,140,170,100],[210,140,170,100]];
+let lang="en",c=0,d=0,notes=[],log=[];
+
+// القيمة الفعلية بعد تأثير أزرار التحكم
+function eff(c,d,i){
+  let r=rt[c][d][i],k=ctl[c][d];
+  if(i==0&&k.wave)r*=.8;
+  if(i==1&&k.wave)r*=.95;
+  if(i==2){r*=.75+(k.light?k.bright/200:0);if(k.saver)r*=.85}
+  if(i==3&&k.irr)r*=.85;
+  return Math.min(1.05,r);
+}
+const nm=(x,l)=>x[l=="en"?0:1];
+
+// رسم الأرقام والخريطة والتنبيهات (بتتحدث كل ثانيتين)
+function live(){
+  const t=T[lang];
+  let h="";
+  for(let i=0;i<4;i++){
+    const r=eff(c,d,i),l=lvl(r);
+    h+=`<div class="card"><h3>${t.names[i]}</h3><div class="value">${Math.round(r*mx[i])} <small>${t.units[i]}</small></div>
+    <div class="bar"><div style="width:${Math.min(100,r*100)}%;background:${col[l]}"></div></div>
+    <div class="st" style="color:${col[l]}">${t.st[l]}</div></div>`;
+  }
+  document.getElementById("metrics").innerHTML=h;
+
+  let s="";
+  boxes.forEach((b,k)=>{
+    const w=Math.max(...[0,1,2,3].map(i=>lvl(eff(c,k,i))));
+    s+=`<rect class="dist ${k==d?"chosen":""}" data-d="${k}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="14" fill="${col[w]}"/>
+    <line class="road" x1="${b[0]+15}" y1="${b[1]+22}" x2="${b[0]+b[2]-15}" y2="${b[1]+22}"/>
+    <line class="road" x1="${b[0]+15}" y1="${b[1]+b[3]-22}" x2="${b[0]+b[2]-15}" y2="${b[1]+b[3]-22}"/>
+    <text class="lbl" x="${b[0]+b[2]/2}" y="${b[1]+b[3]/2+5}">${nm(cities[c].d[k],lang)}</text>`;
+  });
+  document.getElementById("map").innerHTML=s;
+
+  let a="";
+  notes.filter(n=>n.c==c).forEach(n=>a+=`<div class="item me"><b>${t.me}:</b> ${n.t} (${nm(cities[c].d[n.d],lang)})</div>`);
+  let cnt=0;
+  for(let k=0;k<4;k++)for(let i=0;i<4;i++)if(lvl(eff(c,k,i))==2&&cnt<6){a+=`<div class="item">${t.aw[i]} ${nm(cities[c].d[k],lang)}</div>`;cnt++}
+  document.getElementById("alerts").innerHTML=a||t.none;
+}
+
+// رسم سجل العمليات
+function showLog(){
+  const t=T[lang];
+  document.getElementById("log").innerHTML=log.slice(0,7).map(e=>
+    `<div class="item lg">${e.tm} | ${nm(cities[e.c].n,lang)} / ${nm(cities[e.c].d[e.d],lang)}: ${t.act[e.k]} ${e.v===true?t.on:e.v===false?t.off:e.v+"%"}</div>`).join("")||t.nolog;
+}
+function addLog(k,v){
+  log.unshift({tm:new Date().toLocaleTimeString("en-GB").slice(0,5),c:c,d:d,k:k,v:v});
+  showLog();
+}
+
+// رسم لوحة التحكم (بتتبني بس لما تغيري الحي أو اللغة)
+function drawCtl(){
+  const t=T[lang],k=ctl[c][d];
+  const sw=(id,l,on)=>`<div class="ctl"><span>${l}</span><label class="sw"><input type="checkbox" id="${id}" ${on?"checked":""}><i></i></label></div>`;
+  document.getElementById("ctl").innerHTML=
+    sw("light",t.act[0],k.light)+
+    `<div class="ctl"><span>${t.act[1]} <b id="bv">${k.bright}%</b></span><input type="range" id="bright" min="0" max="100" value="${k.bright}" ${k.light?"":"disabled"}></div>`+
+    sw("wave",t.act[2],k.wave)+sw("saver",t.act[3],k.saver)+sw("irr",t.act[4],k.irr);
+}
+
+// ترجمة كل النصوص
+function setLang(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set("title",t.title);set("sub",t.sub);set("online",t.online);set("cl",t.city);set("dl",t.dist);
+  set("mapT",t.map);set("ctlT",t.ctl);set("alT",t.al);set("logT",t.log);set("addB",t.add);set("foot",t.foot);set("langBtn",t.btn);
+  document.getElementById("note").placeholder=t.ph;
+  const sc=document.getElementById("selC");
+  sc.innerHTML=cities.map((x,i)=>`<option value="${i}">${nm(x.n,lang)}</option>`).join("");
+  sc.value=c;
+  fillD();drawCtl();showLog();live();
+}
+function fillD(){
+  const sd=document.getElementById("selD");
+  sd.innerHTML=cities[c].d.map((x,i)=>`<option value="${i}">${nm(x,lang)}</option>`).join("");
+  sd.value=d;
+}
+function pickD(k){d=k;document.getElementById("selD").value=d;drawCtl();live()}
+
+// الأحداث
+document.getElementById("selC").onchange=e=>{c=+e.target.value;d=0;fillD();drawCtl();live()};
+document.getElementById("selD").onchange=e=>pickD(+e.target.value);
+document.getElementById("map").onclick=e=>{if(e.target.dataset.d!==undefined)pickD(+e.target.dataset.d)};
+document.getElementById("langBtn").onclick=()=>{lang=lang=="en"?"ar":"en";setLang()};
+const box=document.getElementById("ctl");
+box.addEventListener("input",e=>{
+  const k=ctl[c][d],id=e.target.id;
+  if(id=="bright"){k.bright=+e.target.value;document.getElementById("bv").textContent=k.bright+"%";live()}
+});
+box.addEventListener("change",e=>{
+  const k=ctl[c][d],id=e.target.id;
+  if(id=="bright"){addLog(1,k.bright)}
+  else if(id){
+    k[id]=e.target.checked;
+    if(id=="light")document.getElementById("bright").disabled=!k.light;
+    addLog(["light","bright","wave","saver","irr"].indexOf(id),k[id]);
+    live();
+  }
+});
+document.getElementById("form").onsubmit=e=>{
+  e.preventDefault();
+  const b=document.getElementById("note"),x=document.createElement("div");
+  x.textContent=b.value;
+  notes.unshift({t:x.innerHTML,c:c,d:d});
+  b.value="";live();
+};
+
+// الأرقام بتتحرك لوحدها
+setInterval(()=>{
+  rt.forEach((a,ci)=>a.forEach((b,di)=>b.forEach((v,i)=>{
+    const n=v+(Math.random()-.5)*.05+(rb[ci][di][i]-v)*.1;
+    rt[ci][di][i]=Math.max(.1,Math.min(1,n));
+  })));
+  live();
+},2000);
+// الساعة
+setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB"),1000);
+
+setLang();
+</script>
+</body>
+</html>
